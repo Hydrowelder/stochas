@@ -16,7 +16,7 @@ from stochas import (
     TransactionAttempt,
 )
 from stochas.named_value import ValueName
-from stochas.unit_system import UnitSystem
+from stochas.unit_system import UnitSystem, ureg
 
 
 def test_sample_dist_registers_distribution_and_named_value():
@@ -217,6 +217,33 @@ def test_sample_design_unit_annotates_result_with_base_unit():
     assert named_unit is not None
     assert str(named_unit) == "m"
     assert float(named_unit) == pytest.approx(1.0)
+
+
+def test_sampled_pressures_convert_back_from_their_base_unit():
+    """A distribution and a design variable in psi tag their values with a unit that converts back to psi."""
+    us = UnitSystem.si()
+    sb = StochasBase(us=us)
+
+    sb.sample_dist(
+        NormalDistribution(
+            name=DistName("pressure"), mu=100.0, sigma=1.0, nominal=100.0, unit=us.psi
+        )
+    )
+    sb.sample_design(
+        DesignFloat(
+            name=ValueName("limit"),
+            low=0.0,
+            high=200.0,
+            stored_value=100.0,
+            unit=us.psi,
+        )
+    )
+
+    for name in ("pressure", "limit"):
+        named = sb.named[name]
+        assert named.unit is not None
+        stored = ureg.Quantity(np.ravel(named.value)[0], named.unit.name)
+        assert stored.to("psi").magnitude == pytest.approx(100.0)
 
 
 def test_sample_dist_without_unit_system_leaves_unit_none():

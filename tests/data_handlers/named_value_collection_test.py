@@ -451,6 +451,26 @@ def test_dict_update_unit_system_rescales_compound_units():
     assert d["speed"].value == pytest.approx(1 / 0.3048, rel=1e-6)
 
 
+def test_dict_update_unit_system_rescales_units_with_several_divisors():
+    """A pressure's base unit divides by two units, and both must still divide when the time unit changes."""
+    d = NamedValueDict[float]()
+    d.update(
+        NamedValue[float](
+            name=ValueName("pressure"),
+            stored_value=1.0,
+            unit=UnitSystem.si().base_unit_for("psi"),
+        )
+    )
+
+    fff = UnitSystem.fff()
+    d.update_unit_system(fff)
+
+    new_unit = d["pressure"].unit
+    assert new_unit is not None
+    assert str(new_unit) == "firkin / (furlong * fortnight ** 2)"
+    assert d["pressure"].value == pytest.approx(float(fff.Pa))
+
+
 def test_dict_update_unit_system_rescales_array_values():
     """update_unit_system must rescale an array stored_value elementwise, matching the shape sample_dist/sample_design actually produce (not just a bare scalar)."""
     si = UnitSystem.si()

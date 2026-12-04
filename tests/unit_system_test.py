@@ -1,5 +1,7 @@
 """Tests for the unit conversion system."""
 
+from collections.abc import Callable
+
 import numpy as np
 import pytest
 
@@ -430,16 +432,59 @@ def test_unit_system_base_unit_for_unconfigured_dimension_returns_none() -> None
         ("inch ** 3", "m ** 3"),
         ("inch ** 0.5", "m ** 0.5"),
         ("hertz", "1 / s"),
+        ("psi", "kg / (m * s ** 2)"),
+        ("1 / (inch * second)", "1 / (m * s)"),
     ],
 )
 def test_unit_system_base_unit_for_powers_and_reciprocals(
     unit_name: str, expected: str
 ) -> None:
-    """base_unit_for renders positive powers (integer or fractional) and pure reciprocals of the base units."""
+    """base_unit_for renders positive powers (integer or fractional), pure reciprocals, and divisors of several units."""
     result = UnitSystem.si().base_unit_for(unit_name)
     assert result is not None
     assert str(result) == expected
     assert float(result) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(
+    "unit_name",
+    ["N", "N / m", "Pa", "psi", "Pa * s", "J / (kg * K)", "W / (m * K)", "1 / (m * s)"],
+)
+def test_unit_system_base_unit_for_name_reads_back_as_the_same_dimension(
+    unit_name: str,
+) -> None:
+    """The name base_unit_for builds parses to the dimension it was asked for."""
+    us = UnitSystem.si()
+    result = us.base_unit_for(unit_name)
+    assert result is not None
+    assert ureg.get_dimensionality(
+        ureg.parse_units(result.name)
+    ) == ureg.get_dimensionality(ureg.parse_units(unit_name))
+    assert us[result.name].scale == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(
+    ("build", "meant"),
+    [
+        (lambda us: us["inch/minute"] ** 2, "inch ** 2 / minute ** 2"),
+        (lambda us: us.inch / us["inch/minute"], "minute"),
+        (lambda us: us.J / us["lbf*inch"], "J / (lbf * inch)"),
+        (lambda us: us["lbf*inch"] ** 2, "lbf ** 2 * inch ** 2"),
+        (lambda us: us["lbf·inch"] ** 2, "lbf ** 2 * inch ** 2"),
+        (lambda us: us["minute**2"] ** 3, "minute ** 6"),
+        (lambda us: us["minute^2"] ** 3, "minute ** 6"),
+        (lambda us: us["minute²"] ** 3, "minute ** 6"),
+        (lambda us: us.inch / us["minute^2"], "inch / minute ** 2"),
+    ],
+)
+def test_unit_descriptor_arithmetic_name_reads_back_as_the_unit_it_scales(
+    build: Callable[[UnitSystem], UnitDescriptor], meant: str
+) -> None:
+    """A name built from a compound one parses to the unit its scale was worked out for."""
+    us = UnitSystem.si()
+    built = build(us)
+    assert ureg.Quantity(1.0, built.name).to(meant).magnitude == pytest.approx(1.0)
+    assert us[built.name].scale == pytest.approx(built.scale)
 
 
 def test_unit_descriptor_pow_offset_unit_raises() -> None:
