@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased Version
+## Version 2.3.1 (2026-12-06)
 
 - Fixed compound unit names that parsed as a different unit than their scale, such as the ones `base_unit_for` gave `Pa` and `psi`, or raising `us["m/s"]` to a power
     - Names already saved to files stay as they were written
