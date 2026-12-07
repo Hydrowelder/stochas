@@ -30,6 +30,12 @@ except pint.errors.UndefinedUnitError:
     ureg.define("firkin = 56 * pound")
 
 
+def _grouped(name: str) -> str:
+    """`name` made safe to divide by or raise to a power, in parentheses unless it is a single unit spelled in letters."""
+    # extra parentheses still parse, so anything that could hold more than one term gets them
+    return name if name.replace("_", "").isalpha() else f"({name})"
+
+
 class UnitDescriptor(BaseModel):
     """
     A named unit with an affine conversion (scale + offset) to the model's base unit for that dimension.
@@ -134,10 +140,10 @@ class UnitDescriptor(BaseModel):
                 if self.scale is not None and other.scale is not None
                 else None
             )
-            # other's name must stay grouped when reparsed, or dividing by a compound
-            # unit only negates its first factor instead of all of them (same guard as __pow__)
-            other_name = f"({other.name})" if " " in other.name else other.name
-            return UnitDescriptor(name=f"{self.name} / {other_name}", scale=scale)
+            # ungrouped, a compound divisor would reparse with only its first factor dividing
+            return UnitDescriptor(
+                name=f"{self.name} / {_grouped(other.name)}", scale=scale
+            )
         return float(self) / other
 
     @overload
@@ -156,10 +162,9 @@ class UnitDescriptor(BaseModel):
                 "powers of offset units have no affine representation. "
                 "Convert to an absolute unit (e.g. kelvin) first."
             )
-        # wrap compound names in parens so e.g. (m / s) ** 2 stays unambiguous
-        base = f"({self.name})" if " " in self.name else self.name
         scale = self.scale**exp if self.scale is not None else None
-        return UnitDescriptor(name=f"{base} ** {exp}", scale=scale)
+        # ungrouped, a compound base would reparse with only its last factor raised
+        return UnitDescriptor(name=f"{_grouped(self.name)} ** {exp}", scale=scale)
 
 
 class UnitSystem(BaseModel):
@@ -375,12 +380,13 @@ class UnitSystem(BaseModel):
                 n = int(-e) if -e == int(-e) else -e
                 denominator.append(f"{base_name} ** {n}")
 
-        if numerator and denominator:
-            name = " * ".join(numerator) + " / " + " * ".join(denominator)
-        elif numerator:
-            name = " * ".join(numerator)
-        else:
-            name = "1 / " + " * ".join(denominator)
+        name = " * ".join(numerator) or "1"
+        if denominator:
+            divisor = " * ".join(denominator)
+            # ungrouped, every term after the first would reparse as multiplying
+            if len(denominator) > 1:
+                divisor = f"({divisor})"
+            name = f"{name} / {divisor}"
 
         return UnitDescriptor(name=name, scale=1.0, offset=0.0)
 

@@ -2,6 +2,8 @@
 
 ## Unreleased Version
 
+- Fixed compound unit names that parsed as a different unit than their scale, such as the ones `base_unit_for` gave `Pa` and `psi`, or raising `us["m/s"]` to a power
+    - Names already saved to files stay as they were written
 - Fixed the Pydantic serializer warning when dumping categorical and permutation distributions inside a discrete distribution
     - `CategoricalDistribution[str]` is not a subclass of `CategoricalDistribution[Any]`, so without `SerializeAsAny` pydantic warns that the value is not what the field expects every time a dict holding one is dumped. It still has to be written with its own fields
 
