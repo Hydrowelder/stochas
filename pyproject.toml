@@ -8,6 +8,15 @@ dynamic = ["version"]
 description = "stochas is a Python framework built to handle the complexity of Monte Carlo simulations, parametric studies, and probabilistic modeling."
 readme = "README.md"
 requires-python = ">=3.12"
+keywords = [
+    "monte-carlo",
+    "parametric-studies",
+    "probabilistic-modeling",
+    "uncertainty-quantification",
+    "simulation",
+    "optimization",
+    "pydantic",
+]
 dependencies = [
     "numpy>=2.5.0",
     "numpydantic>=1.10.0",
@@ -123,7 +132,7 @@ dev = [
     "scipy-stubs[scipy]>=1.17.0.2",
     "tabulate>=0.10.0",
     "ty>=0.0.95",
-    "zensical>=0.0.67",
+    "zensical>=0.1.7",
 ]
 
 [project.urls]
