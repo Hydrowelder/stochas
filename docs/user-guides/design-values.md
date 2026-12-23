@@ -13,7 +13,7 @@ While Distributions represent the uncertainty you can't control (like wind or ma
 In a generic design workflow, we distinguish between two types of variables:
 
 | Feature     | Monte Carlo (Distributions)          | Optimization (Design Values)             |
-|:------------|:-------------------------------------|:-----------------------------------------|
+| :---------- | :----------------------------------- | :--------------------------------------- |
 | **Goal**    | Assess reliability and error bounds. | Find peak performance or trade-offs.     |
 | **Logic**   | Values are drawn from a PDF/PMF.     | Values are chosen by a search algorithm. |
 | **Tooling** | Standard statistical sampling.       | Optuna (Tuning) or pymoo (Pareto).       |
@@ -31,10 +31,10 @@ Design values define a "Search Space" which is a mathematical boundary that an o
 ### Supported Variable Types
 
 | Type                | Data                       | Best Used For...                                 |
-|:--------------------|:---------------------------|:-------------------------------------------------|
+| :------------------ | :------------------------- | :----------------------------------------------- |
 | `DesignFloat`       | $x \in [low, high]$        | Continuous values like stiffness or damping.     |
 | `DesignInt`         | $i \in \{low, ..., high\}$ | Discrete counts like solver iterations or parts. |
-| `DesignBool`        |$\{True, False\}$           | Enabling/disabling specific logic branches.      |
+| `DesignBool`        | $\{True, False\}$          | Enabling/disabling specific logic branches.      |
 | `DesignCategorical` | $\{'A', 'B', 'C'\}$        | Picking between distinct materials or styles.    |
 
 ---
@@ -63,7 +63,7 @@ For multi-objective trade-offs, the variable generates a pymoo.core.variable obj
 
 The following script demonstrates how to define a generic "System" and sample design variables into a registry for optimization.
 
-```python
+``` python
 --8<-- "docs/user-guides/design_values.py"
 ```
 

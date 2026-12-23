@@ -59,7 +59,7 @@ This is critical for:
 
 When using `sample_and_update_dicts`, the system checks if a value with that name already exists in your `NamedValueDict`. If it does, it **returns the existing value** instead of drawing a new one. This ensures all parts of your simulation use the same "random" choice for a single trial.
 
-```python
+``` python
 --8<-- "docs/user-guides/distributions.py:basics"
 ```
 
@@ -67,7 +67,7 @@ When using `sample_and_update_dicts`, the system checks if a value with that nam
 
 If you need to pull many different random numbers from the same distribution without locking them into a registry (e.g., for noise injection or redraws to meet some constraint), use the `.sample()` or `.draw()` methods directly. These move the Random Number Generator forward with every call.
 
-```python
+``` python
 --8<-- "docs/user-guides/distributions.py:repeat_draw"
 ```
 
@@ -81,7 +81,7 @@ When a simulation uses many distributions, it is useful to export a human-readab
 
 Each distribution has a `category` field. Setting it to a meaningful label groups related distributions together. One subdirectory is created per unique category value, and each distribution type within it gets its own CSV file.
 
-```python
+``` python
 --8<-- "docs/hooks.py:report_tables"
 ```
 
@@ -115,7 +115,6 @@ report_tables/
         ``` linenums="0"
         --8<-- "docs/assets/example_tables/link_properties/normal.csv"
         ```
-
 
 ???+ example "link_properties/truncated_normal.csv"
 

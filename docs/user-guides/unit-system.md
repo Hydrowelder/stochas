@@ -16,16 +16,16 @@ When building physical simulations, engineers often think in the units that come
 
 Four coherent presets cover the most common choices. Each uses a self-consistent mass that makes the natural force unit exactly 1.0 (no `gc` constant needed):
 
-| Factory       | Length      | Mass     | Force     |
-|:--------------|:------------|:---------|:----------|
-| `si()`        | meter       | kilogram | newton    |
-| `cgs()`       | centimeter  | gram     | dyne      |
-| `fps()`       | foot        | slug     | lbf       |
-| `ips()`       | inch        | slinch   | lbf       |
+| Factory | Length     | Mass     | Force  |
+| :------ | :--------- | :------- | :----- |
+| `si()`  | meter      | kilogram | newton |
+| `cgs()` | centimeter | gram     | dyne   |
+| `fps()` | foot       | slug     | lbf    |
+| `ips()` | inch       | slinch   | lbf    |
 
 You can also construct a custom system by providing explicit base unit names:
 
-```python
+``` python
 from stochas.unit_system import UnitSystem
 
 u = UnitSystem(length="meter", mass="kilogram", temperature="kelvin", current="ampere")
@@ -33,7 +33,7 @@ u = UnitSystem(length="meter", mass="kilogram", temperature="kelvin", current="a
 
 Attribute access on a `UnitSystem` resolves any [Pint](https://pint.readthedocs.io/) recognized unit (including compound units like `kilometer_per_hour` or `newton_meter`) and returns a `UnitDescriptor`:
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:declare"
 ```
 
@@ -44,13 +44,13 @@ Attribute access on a `UnitSystem` resolves any [Pint](https://pint.readthedocs.
 There are four ways to get a `UnitDescriptor` from a `UnitSystem`:
 
 | Approach              | Example                                        | When to use                                                       |
-|:----------------------|:-----------------------------------------------|:------------------------------------------------------------------|
+| :-------------------- | :--------------------------------------------- | :---------------------------------------------------------------- |
 | Attribute             | `us.meter`, `us.inch`, `us.pound`              | any Pint-recognized unit name                                     |
 | Underscore compound   | `us.meter_per_second`, `us.kilometer_per_hour` | Pint already knows the compound name                              |
 | Descriptor arithmetic | `us.m / us.s`, `us.m / us.s**2`, `us.m**2`     | any combination you can express with `*`, `/`, `**`               |
 | String subscript      | `us["m/s"]`, `us["inch/second"]`               | expressions with slashes or `**` that can't be Python identifiers |
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:construct"
 ```
 
@@ -64,7 +64,7 @@ There are four ways to get a `UnitDescriptor` from a `UnitSystem`:
 
 `UnitDescriptor` supports the usual arithmetic operators, so it slots directly into array expressions. Multiply a value **by** the descriptor to convert it from that unit into the model's base unit:
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:multiply"
 ```
 
@@ -82,7 +82,7 @@ The most powerful integration is tagging a distribution or design variable with 
 
 Set the `units` field on any distribution to the `UnitDescriptor` for the unit your parameters are expressed in. When `sample_dist` is called (with the default `convert_units=True`), the sampled array is multiplied by `float(dist.units)` before being stored in `model.named`. The distribution's own parameters (mean, std, bounds) will remain untouched, so `to_tables()` still reports values in the declared unit.
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:dist_unit"
 ```
 
@@ -94,7 +94,7 @@ Set the `units` field on any distribution to the `UnitDescriptor` for the unit y
 
 The same `units` field is available on `DesignFloat` and `DesignInt`. `sample_design` converts the value before returning it and stores the converted `NamedValue` in `model.named`, while `model.design` always retains the original declared value for optimizer feedback and reporting.
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:design_unit"
 ```
 
@@ -109,7 +109,7 @@ When deserializing, there are two paths:
 - **With `us` in the JSON** (recommended): include `us=UnitSystem.si()` on the model before serializing. On `model_validate_json`, the built-in `model_validator` detects a non-None `us` and calls `update_unit_system` automatically, all factors are restored with no extra code.
 - **Without `us` in the JSON**: call `model.update_unit_system(us)` explicitly after loading.
 
-```python
+``` python
 --8<-- "docs/user-guides/unit_system.py:serialization"
 ```
 
@@ -117,7 +117,7 @@ When deserializing, there are two paths:
 
 ## Built-in Unit Systems at a Glance
 
-```python
+``` python
 from stochas.unit_system import UnitSystem
 
 si  = UnitSystem.si()   # meter / kilogram / second / kelvin / ampere / mole / candela
@@ -128,6 +128,6 @@ ips = UnitSystem.ips()  # inch / slinch / second
 
 Any additional SI base dimensions (temperature, current, amount, luminosity) default to `None` on `cgs`, `fps`, and `ips`. Add them via `model_copy`:
 
-```python
+``` python
 ips_thermal = UnitSystem.ips().model_copy(update={"temperature": "rankine"})
 ```

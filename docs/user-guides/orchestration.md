@@ -42,7 +42,7 @@ By using `with_overrides()`, you populate the registry early, effectively "locki
 
 ## Quick Implementation
 
-```python
+``` python
 --8<-- "docs/user-guides/orchestration.py:quick_implementation"
 ```
 
@@ -50,7 +50,7 @@ By using `with_overrides()`, you populate the registry early, effectively "locki
 
 ## Retrying Correlated Draws (transaction)
 
-Every example so far has sampled one value at a time. Sometimes a draw only makes sense *together* with another one, and there's no way to check that from a single distribution alone.
+Every example so far has sampled one value at a time. Sometimes a draw only makes sense _together_ with another one, and there's no way to check that from a single distribution alone.
 
 !!! example
 
@@ -62,7 +62,7 @@ Every example so far has sampled one value at a time. Sometimes a draw only make
 
 1. Call `model.transaction(retry_on=..., max_retries=...)` and loop over it with `for attempt in ...:`. Each loop iteration is one attempt.
 2. Wrap your sampling code in `with attempt:`.
-3. Sample through `attempt.sample_dist(...)` (not `model.sample_dist(...)`) for any value that's part of the retry. This matters: `attempt.sample_dist` only resets a distribution's random-number stream the *first* time it's used in the transaction, so a retry actually draws a new value instead of quietly reproducing the same rejected one.
+3. Sample through `attempt.sample_dist(...)` (not `model.sample_dist(...)`) for any value that's part of the retry. This matters: `attempt.sample_dist` only resets a distribution's random-number stream the _first_ time it's used in the transaction, so a retry actually draws a new value instead of quietly reproducing the same rejected one.
 4. If the combination is invalid, `raise` one of the exception types you listed in `retry_on` (commonly `ValueError`, the same convention `pydantic` validators already use). The transaction catches it, discards anything registered during that attempt, and returns to the top of the for loop to try again.
 5. If the combination is valid, just let the `with` block finish normally. The loop stops on its own. Everything sampled during that attempt is saved to `model.dists` and `model.named`, even though `attempt` itself is gone once the loop ends.
 6. If no attempt succeeds within `max_retries`, the transaction gives up and raises a `RuntimeError` instead of silently returning a bad answer.
@@ -73,7 +73,7 @@ Every example so far has sampled one value at a time. Sometimes a draw only make
 
 ### Example
 
-```python
+``` python
 --8<-- "docs/user-guides/orchestration.py:transactions"
 ```
 
@@ -94,7 +94,7 @@ Not every check needs the same amount of redoing. A transaction can nest inside 
 
     You draw a random paycheck and a random bill. The bill just has to be a plausible bill on its own, say between $50 and $400; that's its own step, and only the bill gets redrawn if it fails. But your leftover balance (paycheck minus bill) also has to stay above some minimum reserve, and that depends on both numbers together. If it fails, there's no way to tell whether the paycheck was too small or the bill too big, so both get redrawn.
 
-```python
+``` python
 --8<-- "docs/user-guides/orchestration.py:nested_transactions"
 ```
 

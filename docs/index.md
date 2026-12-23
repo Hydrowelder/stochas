@@ -3,6 +3,7 @@ hide:
   - navigation
 #   - toc
 ---
+
 <style>
   .md-typeset h1,
   .md-content__button {
@@ -58,7 +59,7 @@ hide:
   </a>
 </p>
 
-`stochas` is a Pythons framework built to handle the complexity of **Monte Carlo simulations**, **parametric studies**, and **probabilistic modeling**.
+`stochas` is a Python framework built to handle the complexity of **Monte Carlo simulations**, **parametric studies**, and **probabilistic modeling**.
 
 It provides a robust bridge between abstract statistical rules and concrete simulation data, ensuring your experiments are repeatable, traceable, and easy to manage.
 
@@ -70,13 +71,13 @@ Install the package via your preferred manager:
 
 === "`uv`"
 
-    ```bash linenums="0"
+    ``` bash linenums="0"
     uv add stochas
     ```
 
 === "`pip`"
 
-    ```bash linenums="0"
+    ``` bash linenums="0"
     pip install stochas
     ```
 

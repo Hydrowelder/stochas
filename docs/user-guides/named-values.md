@@ -41,7 +41,7 @@ These collections protect their entries from wayward data updates. If a `NamedVa
 
 ### Simple Example
 
-```python
+``` python
 --8<-- "docs/user-guides/named_values.py:basics"
 ```
 
@@ -49,6 +49,6 @@ These collections protect their entries from wayward data updates. If a `NamedVa
 
 Continuing from the previous example
 
-```python
+``` python
 --8<-- "docs/user-guides/named_values.py:protection"
 ```
