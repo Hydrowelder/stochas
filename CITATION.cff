@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: If stochas helped with your work, please cite it as below, with the version you used.
+type: software
+title: stochas
+abstract: stochas is a Python framework built to handle the complexity of Monte Carlo simulations, parametric studies, and probabilistic modeling.
+authors:
+  - family-names: Knighton
+    given-names: Talbot
+  - family-names: Gable
+    given-names: David
+repository-code: https://github.com/Hydrowelder/stochas
+url: https://hydrowelder.github.io/stochas/
+license: Apache-2.0
+keywords:
+  - monte-carlo
+  - parametric-studies
+  - probabilistic-modeling
+  - uncertainty-quantification
+  - simulation
+  - optimization
+  - pydantic
